@@ -1,8 +1,8 @@
 ### Using Anaconda/Miniconda/conda
 
-Many users use Anaconda/Miniconda to manage software stacks.  One way to do this is to use singularity containers with the conda environment inside - this allows the conda environment to load quickly as the many small conda files are inside a container which the file system sees as one file.
+Many users use Anaconda/Miniconda to manage software stacks.  One way to do this is to use containers (e.g. via apptainer, previously singularity) with the conda environment inside - this allows the conda environment to load quickly as the many small conda files are inside a container which the file system sees as one file.
 
-However, this is also an additional bit of complexity so many users just use conda outside of singularity.  You can install your own version of Anaconda/Miniconda to your home directory or scratch.  We have also got packaged versions of Anaconda/Miniconda installed with our module loading system.
+However, this is also an additional bit of complexity so many users just use conda directly via a virtual environment. You can install your own version of Anaconda/Miniconda to your home directory or scratch. We have also got packaged versions of Anaconda/Miniconda installed with our module loading system.
 
 Anaconda has many built in packages so we will use that in our examples, but Miniconda is also available if prefer to start from a minimal initial setup.
 
