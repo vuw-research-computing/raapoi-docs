@@ -5,11 +5,7 @@ Researchers can use containers (similar to those created/managed via Docker) wit
 See also: [Apptainer (previsouly Singularity)](../examples/Apptainer-Singularity.md)
 
 !!! Note
-    While there are still Singularity modules on Rāpoi, they are unlikely to work anymore. Specifically, on attempting to launch a container using Singularity you will most likely see an error
-```
-Error : No setuid installation found ...
-```
-    The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
+    While there are still Singularity modules on Rāpoi, they are unlikely to work anymore. Specifically, on attempting to launch a container using Singularity you will most likely see an error ```Error : No setuid installation found ...``` The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
 
 ### Running an interactive container
 

@@ -3,27 +3,8 @@
 While there are many modules on Rāpoi, sometimes you might want to install your own packages in your own way.  Apptainer (previously Singularity) allows you to do this.  If you are familiar with Docker, Apptainer is similar, except you can't get/use root (or sudo) once your container is running on the Rāpoi.  However, you *can* have sudo rights locally on your own machine, setup your container however you like, then run it without sudo on the cluster.
 
 !!! Note
-    While there are still Singularity modules on Rāpoi, they are unlikely to work since a filesystem security issue was addressed. Specifically, on attempting to launch a container using Singularity you will most likely see an error
-```
-Error : No setuid installation found ...
-```
-    The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
-
-!!! Note 
-    As per updated singularity configuration, `mount hostfs` is set to `false` and `mount home` is set to `true`. As a result, filesystems available inside a singularity session by default are:
-    ```
-    devtmpfs  /dev
-    tmpfs     /dev/shm
-    /vg<id>   /etc/hosts
-    ..        /tmp
-    ..        /var/tmp
-    ..        /etc/group
-    $HOME     /nfs/home/$USER
-    ```
-    This means any other file system such as `nfs` should be manually specified using `--bind` command. For example,
-    ```
-    singularity shell --bind /nfs/scratch/$USER:/nfs/scratch/$USER image_file.simg pwd
-    ```
+    While there are still Singularity modules on Rāpoi, they are unlikely to work since a filesystem security issue was addressed. Specifically, on attempting to launch a container using Singularity you will most likely see an error ```
+Error : No setuid installation found ...``` The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
 
 See also: [Using containers](../advanced/containers.md)
 
@@ -48,7 +29,11 @@ Now run a container from the image:
 ```
 apptainer run ubuntu_22.04.sif
 ```
-You will now be within a bash shell within the ubuntu container. This is a minimal instance of the ubuntu operating system, so there won't be much you can do, but these two steps are more or less the same for any pre-built image you might find on a container registry. Note that Apptainer automatically mounts your `$HOME` and `$PWD` directories to the container (along with a few other locations), which you can verify with the command `ls`.
+You will now be within a bash shell within the ubuntu container. This is a minimal instance of the ubuntu operating system, so there won't be much you can do, but these two steps are more or less the same for any pre-built image you might find on a container registry. 
+
+Note that Apptainer is currently set to automatically mount your `$HOME` and `$PWD` directories within the container (along with a few other locations), which you can verify with the command `ls` while inside the container. Other directories can also be mounted within the container, as needed, by adding the argument `--bind /directory/on/raapoi:/directory/in/container` when launching a container.
+
+
 ### Building an image locally and launching it on Rāpoi
 
 Apptainer allows you to use most (but not all!) docker images on Rāpoi.
