@@ -1,29 +1,31 @@
 
 ## Using Containers
-Researchers can use Docker or Singularity containers within the cluster.  This is a great way to run difficult-to-compile applications or to share workflows among colleagues.
+Researchers can use containers (similar to those created/managed via Docker) within the cluster.  This is a great way to run difficult-to-compile applications or to share workflows among colleagues.
 
-See also: [Singularity](../examples/Singularity.md)
+See also: [Apptainer (previsouly Singularity)](../examples/Apptainer-Singularity.md)
+
+!!! Note
+    While there are still Singularity modules on Rāpoi, they are unlikely to work anymore. Specifically, on attempting to launch a container using Singularity you will most likely see an error
+```
+Error : No setuid installation found ...
+```
+    The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
 
 ### Running an interactive container
 
-User can run within a container interactively, this is great for testing code before running a job.  Here is an example of running within a docker container lolcow:
+Users can run within a container interactively, this is great for testing code before running a job.  Here is an example of running an instance of the docker container lolcow:
 
 ```
 srun --pty -c 4 --mem=64G bash
-module purge
-module load GCC/10.2.0 OpenMPI/4.0.5 Singularity/3.10.2
-singularity pull docker://godlovedc/lolcow
-singularity shell lolcow.sif
+apptainer pull docker://godlovedc/lolcow
+apptainer shell lolcow.sif
 ```
 
-Once you have typed the _singularity shell_ command you will be within the
-container and can type the commands available from within the container such as
-the lolcow utility **fortune | cowsay | lolcat**
+Once you have typed the _apptainer shell_ command you will be within the container and can type the commands available from within the container such as the lolcow utilities **fortune | cowsay | lolcat**
 
 ### Running a container in batch
 
 Running a batch job with containers is similar to running a regular job, but will ultimately depend on how the container was created, so your mileage may vary.  Here is an example batch submit script that will run the _autometa_ software that was created in a docker image, lets name the submit file runContainer.sh:
-
 ```
 #SBATCH -J autometa-job
 #SBATCH -c 4
@@ -32,15 +34,13 @@ Running a batch job with containers is similar to running a regular job, but wil
 #SBATCH --mail-user=myemail@email.net
 #SBATCH --time=12:00:00
 
-module load Singularity/3.10.2
-singularity pull docker://jasonkwan/autometa:latest
-singularity exec autometa_latest.sif calculate_read_coverage.py somedata.dat
+apptainer pull docker://jasonkwan/autometa:latest
+apptainer exec autometa_latest.sif calculate_read_coverage.py somedata.dat
 ```
 
-Now to run the file you can:
-
+Now to run the job (assuming you have the .py and .dat files) you do the usual:
 ```
 sbatch runContainer.sh
 ```
 
-Note that _singularity shell_ is primarily for interactive use and _singularity exec_ (or possibly _singularity run_) are for executing the applications that were built within the container directly.  It is important to know how the container was created to make effective use of the software.
+Note that _appptainer shell_ is primarily for interactive use and _apptainer exec_ (or possibly _apptainer run_) are for executing scripts/workflows via the applications that were built into the container. It is important to know how the container was created to make effective use of the software.
