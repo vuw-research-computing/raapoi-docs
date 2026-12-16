@@ -3,8 +3,7 @@
 While there are many modules on Rāpoi, sometimes you might want to install your own packages in your own way.  Apptainer (previously Singularity) allows you to do this.  If you are familiar with Docker, Apptainer is similar, except you can't get/use root (or sudo) once your container is running on the Rāpoi.  However, you *can* have sudo rights locally on your own machine, setup your container however you like, then run it without sudo on the cluster.
 
 !!! Note
-    While there are still Singularity modules on Rāpoi, they are unlikely to work since a filesystem security issue was addressed. Specifically, on attempting to launch a container using Singularity you will most likely see an error ```
-Error : No setuid installation found ...``` The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
+    While there are still Singularity modules on Rāpoi, they are unlikely to work since a filesystem security issue was addressed. Specifically, on attempting to launch a container using Singularity you will most likely see an error ```Error : No setuid installation found ...``` The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
 
 See also: [Using containers](../advanced/containers.md)
 
