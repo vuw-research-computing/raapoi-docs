@@ -8,7 +8,7 @@ If you have domain specific training you'd like to provide for your students or 
 %}
 
 {%
-   include-markdown "training/simple-openmpi-singularity-hybrid.md"
+   include-markdown "training/simple-openmpi-container-hybrid.md"
 %}
 
 {%

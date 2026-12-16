@@ -327,7 +327,7 @@ sbatch r_submit.sh
 
 
 {%
-include-markdown "examples/Singularity.md"
+include-markdown "examples/Apptainer-Singularity.md"
 %}
 
 
