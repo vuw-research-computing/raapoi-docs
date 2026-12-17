@@ -422,3 +422,28 @@ div.highlight {
 .rst-content .admonition.info .admonition-title::before {
     content: " 🔔 ";
 }
+
+/* --- Responsive Table Wrapping (override readthedocs nowrap) --- */
+.wy-table-responsive table,
+.rst-content table.docutils {
+    width: 100%;
+    table-layout: auto;
+}
+
+.wy-table-responsive table thead,
+.wy-table-responsive table th,
+.wy-table-responsive table td,
+.rst-content table.docutils thead,
+.rst-content table.docutils th,
+.rst-content table.docutils td {
+    white-space: normal !important;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    vertical-align: top;
+}
+
+.wy-table-responsive table th code,
+.wy-table-responsive table td code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
