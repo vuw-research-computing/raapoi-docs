@@ -155,3 +155,6 @@ The defaults are:
 You can change these with the --partition , -c, --mem and --time parameters, respectively, to the srun and sbatch commands. 
 Please see [this section](partitions.md) of the documentation for more information on partitions.
 
+!!! note "Job & Resource Limits"
+    Cluster-wide, QoS, user–account association (`GrpTRES`: up to 1,024 CPUs, 3 GPUs, and 2T memory per association where applied), and partition-specific limits also apply—including a `normal` QoS submission limit of 2,000 pending + running jobs per user (500 on `gpu`). See [Slurm QoS and Job Limits](partitions.md#slurm-qos-and-job-limits) for full details.
+

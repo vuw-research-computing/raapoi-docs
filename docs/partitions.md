@@ -7,9 +7,7 @@ configurations.
 
 For example, the quicktest partition has a maximum job run-time of 5 hours, whereas the partition
 bigmem has a maximum runtime of 10 days.  Partitions can also
-limit who can run a job.  Currently any user can use any partition but there
-may come a time when certain research groups purchase their own nodes and they are
-given exclusive access.
+limit who can run a job.  Most partitions (`quicktest`, `parallel`, `gpu`, `bigmem`, and `longrun`) are open to all Rāpoi users, while group/priority partitions such as `spacejam` restrict direct submission to members of that account (its node `spj01` is also included in `parallel` so unused capacity is shared).
 
 To view the partitions available to use you can type the vuw-partitions
 command, e.g.
@@ -84,7 +82,7 @@ jobs.
 ### Partition: parallel
 
 This partition is useful for parallel workflows, either loosely coupled or jobs
-requiring MPI or other message passing protocols for tightly bound jobs. It has 24 AMD nodes (`amdXXnXX`) with 256 CPUs and 502GB RAM each, plus `spj01` with 128 CPUs and 250GB RAM.
+requiring MPI or other message passing protocols for tightly bound jobs. It has 24 AMD nodes (`amdXXnXX`) with 256 CPUs and 502GB RAM each, plus `spj01` with 128 CPUs and 250GB RAM (note: `spj01` is also part of the `spacejam` priority-access partition, so `spacejam` group members have priority access via `--partition=spacejam`, while any user can utilise it via `parallel` when idle).
 
 *AMD nodes - amdXXnXX*
 
@@ -139,6 +137,41 @@ The total number of CPU's in this partition is 512 with ~2GB RAM per CPU. This p
 * Optimal cpu/mem ratio: 1 CPU/2G RAM
 * Minimum allocated cpus: 2 - Slurm won't split an SMT core between users/jobs
 * Maximum Runtime: 30 days
+
+### Partition: spacejam
+
+This partition provides priority access for the `spacejam` research group on node `spj01` (128 CPUs, 250GB RAM).
+
+* Access restricted to members of the `spacejam` account
+* Maximum Runtime: 15 days
+* `spj01` is also included in the `parallel` partition so that when `spacejam` users are not utilising it, any user can run jobs on it via `--partition=parallel`
+
+---
+
+## Slurm QoS and Job Limits
+
+### Cluster, Job QoS, and Association Limits
+
+| Scope | Limit | What it means |
+|---|---|---|
+| Entire cluster (`MaxJobCount`) | 10,000 job records | Controller-wide limit, not a per-user allowance or a count of simultaneously running jobs. |
+| `normal` job QoS (`MaxSubmitPU`) | 2,000 jobs per user | Pending and running jobs combined under this QoS; not 2,000 per partition. `normal` is listed on every user association. |
+| `gpu` partition QoS (`MaxSubmitPU`) | 500 jobs per user | Pending and running jobs combined on this partition. It is not a GPU-device limit or an extra 500-job allowance to add to the `normal` limit. |
+| Concurrent running jobs (`MaxJobsPU`) | No separate cap | Submission caps (`MaxSubmitPU`) apply, with no separate per-user running-job count cap. |
+| User–account association (`GrpTRES`), where applied | 1,024 CPUs, 3 GPUs, 2T memory | Aggregate resources across running jobs under that association, not a per-job limit or a single shared quota across all accounts a user belongs to. |
+
+### Partition-Specific QoS Limits
+
+The resource column below shows aggregate per-user limits set by the partition QoS, not node capacity or default job requests. "Not set here" does not mean unlimited: the job QoS, user–account association (`GrpTRES`), and available cluster capacity still apply.
+
+| Partition | Per-user resources set by partition QoS | Per-user submitted jobs set by partition QoS | Maximum job wall time |
+|---|---|---|---|
+| `quicktest` | 616 CPUs, 1232G memory | Not set here | 5 hours |
+| `parallel` | No partition QoS attached | No partition QoS attached | 10 days |
+| `bigmem` | 308 CPUs, 2414G memory | Not set here | 10 days |
+| `longrun` | 256 CPUs, 512G memory | Not set here | 30 days |
+| `gpu` | No separate CPU, GPU or memory cap set here | 500 | 1 day |
+| `spacejam` | No resource cap set here; access restricted to the `spacejam` account | Not set here | 15 days |
 
 ---
 

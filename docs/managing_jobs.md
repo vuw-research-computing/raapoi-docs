@@ -104,7 +104,7 @@ The `vuw-myjobs` command will show you all your jobs - _running_ and _pending_, 
 You can see all the jobs in the queues by running the _vuw-alljobs_ command.  This will produce a very long list of jobs if the cluster is busy.
 
 !!! note
-      By default, each user is allowed _1,024 CPU cores_, _2,048 GB of memory_ and _3 GPUs_ at any one time. Once you reach these limits, your jobs will be queued until resources are available.  These limits are set to ensure that all users have fair access to the cluster.  On the _bigmem_ and _longrun_ partitions, any one user cannot use more than _60%_ of the total partition resources at any one time. This is because these partitions have fewer specialized resources and keeping a fair share is necessary. If you need more resources, please contact the [Rāpoi support team](support.md).
+      Where applied, user–account associations (`GrpTRES`) limit aggregate running resources to **1,024 CPUs, 2T memory, and 3 GPUs** per association. Users are also capped at **2,000 submitted jobs** (pending + running combined) under the `normal` QoS (**500** on the `gpu` partition), and partition-specific QoS resource caps apply on `quicktest`, `bigmem`, and `longrun`. Once you reach these limits, additional jobs will queue (or fail to submit if the `MaxSubmitPU` or cluster-wide `MaxJobCount` limit is reached). See [Slurm QoS and Job Limits](partitions.md#slurm-qos-and-job-limits) for full details, or contact the [Rāpoi support team](support.md) if you need more resources.
 
 
 ---
