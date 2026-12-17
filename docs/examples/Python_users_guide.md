@@ -4,7 +4,7 @@
 
 There are a number of versions of Python on Rāpoi, although many of these are old installations (prior to an OS update and changes to the module system) and *may* no longer work.
 Generally speaking, your best bet is to try a version which appears when you search via `module spider Python` (noting that the capital 'P' in `Python` is important here).
-A few examples of relatively recent version of Python which are available (as of November 2026) are `Python/3.11.5`, `Python/3.12.3` and `Python/3.13.5`.
+A few examples of relatively recent version of Python which are available (as of December 2026) are `Python/3.12.3`, `Python/3.13.5` and `Python/3.14.2`.
 
 Each of these Python modules has one or more of pre-requisite modules that need to be loaded first (generally a specific version of GCC compilers).
 To find out what you need to load first for a specific version of Python you just need to check the output of `module spider Python/x.y.z` (with the appropriate values for x,y,z).
