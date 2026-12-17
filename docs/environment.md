@@ -45,17 +45,18 @@ Use `module spider <name>` to find available software and its prerequisites. Sea
 
 Common CPU toolchains include:
 
-Toolchain  | Compiler   | MPI
-:---------:|:----------:|:-------------:
-foss/2020b | GCC/10.2.0 | OpenMPI/4.0.5
-foss/2021a | GCC/10.3.0 | OpenMPI/4.1.1
-foss/2021b | GCC/11.2.0 | OpenMPI/4.1.1
-foss/2022a | GCC/11.3.0 | OpenMPI/4.1.4
-foss/2022b | GCC/12.2.0 | OpenMPI/4.1.4
-foss/2023a | GCC/12.3.0 | OpenMPI/4.1.5
-foss/2023b | GCC/13.2.0 | OpenMPI/4.1.6
-foss/2024a | GCC/13.3.0 | OpenMPI/5.0.3
-foss/2025b | GCC/14.3.0 | OpenMPI/5.0.3
+Toolchain   | Compiler   | MPI
+:----------:|:----------:|:-------------:
+foss/2020b  | GCC/10.2.0 | OpenMPI/4.0.5
+foss/2021a  | GCC/10.3.0 | OpenMPI/4.1.1
+foss/2021b  | GCC/11.2.0 | OpenMPI/4.1.1
+foss/2022a  | GCC/11.3.0 | OpenMPI/4.1.4
+foss/2022b  | GCC/12.2.0 | OpenMPI/4.1.4
+foss/2023a  | GCC/12.3.0 | OpenMPI/4.1.5
+foss/2023b  | GCC/13.2.0 | OpenMPI/4.1.6
+foss/2024a  | GCC/13.3.0 | OpenMPI/5.0.3
+foss/2025b  | GCC/14.3.0 | OpenMPI/5.0.3
+foss/2026.1 | GCC/15.2.0 | OpenMPI/5.0.10
 
 GPU CUDA toolchains available:
 
