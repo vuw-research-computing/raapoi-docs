@@ -170,7 +170,7 @@ When done, make sure to terminate everything by:
       
 END
 
-APPTAINER exec "$HOME/apptainer-images/rstudio-server.sif" \
+apptainer exec "$HOME/apptainer-images/rstudio-server.sif" \
     rserver --www-port "$PORT" \
             --auth-none=0 \
             --auth-pam-helper-path=pam-helper \

@@ -1,9 +1,9 @@
 ## Apptainer (previously Singularity)
 
-While there are many modules on Rāpoi, sometimes you might want to install your own packages in your own way.  Apptainer (previously Singularity) allows you to do this.  If you are familiar with Docker, Apptainer is similar, except you can't get/use root (or sudo) once your container is running on the Rāpoi.  However, you *can* have sudo rights locally on your own machine, setup your container however you like, then run it without sudo on the cluster.
+While there are many modules on Rāpoi, sometimes you might want to install your own packages in your own way.  Apptainer (previously Singularity) allows you to do this.  If you are familiar with Docker, Apptainer is similar, except you can't get/use root (or sudo) once your container is running on Rāpoi.  However, you *can* have sudo rights locally on your own machine, setup your container however you like, then run it without sudo on the cluster.
 
 !!! Note
-    While there are still Singularity modules on Rāpoi, they are unlikely to work since a filesystem security issue was addressed. Specifically, on attempting to launch a container using Singularity you will most likely see an error ```Error : No setuid installation found ...``` The simplest solution in most cases is to use to use Apptainer instead. Apptainer is installed system wide (i.e. no need to load a module), and in most cases you only need to substitute "singularity" for "apptainer" when launching a container.
+    Singularity has been retired on Rāpoi: older Singularity modules have been removed, and `Singularity/3.10.2` now displays a retirement message asking users to use Apptainer instead. Apptainer is installed system-wide (i.e. no need to load a module), and in most cases you only need to substitute `singularity` with `apptainer` when running existing scripts or commands. Please **do not** run `apptainer` on the login node—always use an interactive compute session (e.g. via `srun` on `quicktest`) or a batch job (`sbatch`).
 
 See also: [Using containers](../advanced/containers.md)
 
@@ -11,7 +11,7 @@ See also: [Using containers](../advanced/containers.md)
 
 There are a wide range of pre-built images available via container registries such as Docker Hub, Quay.io, Google Artifact Registry (previously Google Container Registry), etc.
 
-Pulling and launching a pre-build image is generally straightforward. Here we briefly describe the steps to run a unbuntu image.
+Pulling and launching a pre-built image is generally straightforward. Here we briefly describe the steps to run an Ubuntu image.
 
 First set yourself up in an interactive session on the quicktest node, changing the resource requirements as desired:
 ```
@@ -22,7 +22,7 @@ Now pull an apptainer image:
 ```
 apptainer pull docker://ubuntu:22.04
 ```
-This will have created a file ubuntu\_22.04.sif in your current directory.
+This will have created a file `ubuntu_22.04.sif` in your current directory.
 
 Now run a container from the image:
 ```
@@ -40,7 +40,7 @@ Apptainer allows you to use most (but not all!) docker images on Rāpoi.
 On your local machine create the container definition file
 
 input_args_example.def
-```singularity
+```bash
 BootStrap: docker
 From: ubuntu:22.04
 
@@ -51,7 +51,7 @@ From: ubuntu:22.04
     Author JaneDoe
 ```
 
-This will build an ubuntu 22.04 container (from the docker registry) that will eventually run on Rāpoi (which runs Centos).  This container has a runscript which just echoes back any arguments sent to the container when your start it up.
+This will build an Ubuntu 22.04 container (from the Docker registry) that will eventually run on Rāpoi (which runs Rocky Linux).  This container has a runscript which just echoes back any arguments sent to the container when you start it up.
 
 Build the container *locally* with sudo and apptainer (this requires you to have installed apptainer locally, see [https://apptainer.org/docs/admin/main/installation.html](https://apptainer.org/docs/admin/main/installation.html))
 ```bash
@@ -74,15 +74,15 @@ scp inputexample.sif <username>@raapoi.vuw.ac.nz:
 ```
 If desired, add a path (relative to your Rāpoi home directory) after the colon.
 
-Now log into Rāpoi and create a submit script using singularity on the cluster
+Now log into Rāpoi and create a submit script using Apptainer on the cluster
 
 apptainer_submit.sh
 ```bash
 #!/bin/bash
 
 #SBATCH --job-name=apptainer_test
-#SBATCH -o sing_test.out
-#SBATCH -e sing_test.err
+#SBATCH -o apptainer_test.out
+#SBATCH -e apptainer_test.err
 #SBATCH --time=00:00:20
 #SBATCH --ntasks=1
 #SBATCH --mem=1G
@@ -97,12 +97,12 @@ sbatch apptainer_submit.sh
 
 The container image built in this example was very simple, and didn't require installing any additional software into the ubuntu operating system. It is beyond the scope of these docs to go into all the details of container building. Docker has various resources that can help you learn about this process [https://docs.docker.com/learn/paths/build-and-share-your-own-images/](https://docs.docker.com/learn/paths/build-and-share-your-own-images/).
 
-### Singularity/TensorFlow Example
+### Apptainer/TensorFlow Example
 
 tensor.def
 ```bash
 Bootstrap: docker
-From: tensorflow/tensorflow:latest-py3
+From: tensorflow/tensorflow:latest
 
 %post
 apt-get update && apt-get -y install wget build-essential 
@@ -112,7 +112,7 @@ apt-get update && apt-get -y install wget build-essential
 
 ```
 
-compile this *locally* with sudo and singularity.
+compile this *locally* with sudo and Apptainer.
 ```bash
 apptainer build tensorflow.sif tensor.def 
 ```
@@ -147,11 +147,11 @@ cd <where you want to work>
 put *   #put all files in your local directory onto Rāpoi
 ```
 
-Lets quickly test the code via an interactive session on a node.  Note I find the tensorflow container only runs properly on intel nodes, which we don't have many of at the moment, I'll investigate this further.
+Let's quickly test the code via an interactive session on a compute node.
 ```bash
-srun --partition="parallel" --pty bash
+srun --partition=quicktest --ntasks=1 --mem=4G --time=00:30:00 --pty bash
 
-#now on the remote node - note you might need to wait if nodes are busy
+# Now on the compute node - note you might need to wait if nodes are busy
 apptainer shell tensorflow.sif 
 
 # Now in the container
@@ -161,18 +161,17 @@ exit # exit the container
 exit # exit the interactive session on the node
 ```
 
-Create a submit script using singularity on the cluster
+Create a submit script using Apptainer on the cluster
 
-singularity_submit.sh
+tensorflow_submit.sh
 ```bash
 #!/bin/bash
 
-#SBATCH --job-name=singularity_test
-#SBATCH -o sing_test.out
-#SBATCH -e sing_test.err
+#SBATCH --job-name=tensorflow_test
+#SBATCH -o tensorflow_test.out
+#SBATCH -e tensorflow_test.err
 #SBATCH --time=00:10:00
 #SBATCH --partition=parallel
-#SBATCH --constraint=Intel
 #SBATCH --ntasks=1
 #SBATCH --mem=4G
 
@@ -180,49 +179,65 @@ singularity_submit.sh
 apptainer run tensorflow.sif tensortest.py 
 ```
 
-### Singularity/MaxBin2 Example
-In a sensible location, either in your home directory or on the scratch:
+Submit the script to the slurm queue with:
+```bash
+sbatch tensorflow_submit.sh
+```
 
-Get the maxbin2 container, there are a few places to get this, but will get the bioconda container as it is more recent than the one referenced on the official maxbin site.
+### Apptainer/MaxBin2 Example
+In a sensible location, either in your home directory or on scratch, start an interactive compute session on `quicktest` (do not pull or run containers on the login node):
+
+```bash
+srun --partition=quicktest --ntasks=1 --mem=4G --time=00:30:00 --pty bash
+```
+
+Get the maxbin2 container, there are a few places to get this, but we will get the bioconda container as it is more recent than the one referenced on the official maxbin site.
 
 ```bash
 apptainer pull docker://quay.io/biocontainers/maxbin2:2.2.6--h14c3975_0
 mv maxbin2_2.2.6--h14c3975_0.sif maxbin2_2.2.6.sif #rename for convenience
 ```
 
-Download some test data
+Download some test data (note: `downloads.jbei.org` may no longer resolve; if it is unavailable, you can substitute your own scaffold/abundance files or extract the test dataset from a MaxBin2 archive on [SourceForge](https://sourceforge.net/projects/maxbin2/files/)):
 
 ```bash
 mkdir rawdata
-curl https://downloads.jbei.org/data/microbial_communities/MaxBin/getfile.php?20x.scaffold > rawdata/20x.scaffold
-curl https://downloads.jbei.org/data/microbial_communities/MaxBin/getfile.php?20x.abund > rawdata/20x.abund
+curl -fL "https://downloads.jbei.org/data/microbial_communities/MaxBin/getfile.php?20x.scaffold" -o rawdata/20x.scaffold
+curl -fL "https://downloads.jbei.org/data/microbial_communities/MaxBin/getfile.php?20x.abund" -o rawdata/20x.abund
 ```
 
-Create an output data location
+Create an output data location and exit the interactive session
 ```bash
 mkdir output
+exit
 ```
 
-Create a submit script using singularity on the cluster
+Create a submit script using Apptainer on the cluster
 
-singularity_submit.sh
+maxbin2_submit.sh
 ```bash
 #!/bin/bash
 
 #SBATCH --job-name=maxbin2_test
-#SBATCH -o sing_test.out
-#SBATCH -e sing_test.err
+#SBATCH -o maxbin2_test.out
+#SBATCH -e maxbin2_test.err
 #SBATCH --time=00:10:00
 #SBATCH --partition=parallel
-#SBATCH --ntasks=4
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
 #SBATCH --mem=4G
 
 apptainer exec maxbin2_2.2.6.sif run_MaxBin.pl -contig rawdata/20x.scaffold -abund rawdata/20x.abund -out output/20x.out -thread 4 
 ```
 
+Submit the job with:
+```bash
+sbatch maxbin2_submit.sh
+```
+
 ### Sandbox Container Example
 
-This lets you have root inside a container *locally* and make changes to it.  This is really handy for determining how to setuop your container.  While you can convert the sandbox container to one you can run on Rāpoi, I suggest you *don't do this*. Use the sandbox to figure out how you need to configure your container, what packages to install, config files to change etc. Then create a `.def` file that contains all the nessesary steps without the need to use the sandbox - this will make your work more reproducable and easier to share with others.
+This lets you have root inside a container *locally* and make changes to it.  This is really handy for determining how to setup your container.  While you can convert the sandbox container to one you can run on Rāpoi, I suggest you *don't do this*. Use the sandbox to figure out how you need to configure your container, what packages to install, config files to change etc. Then create a `.def` file that contains all the necessary steps without the need to use the sandbox - this will make your work more reproducible and easier to share with others.
 
 
 example.def
@@ -241,13 +256,13 @@ apt-get update && apt-get -y install wget build-essential
     
 ```
 
-Compile this *locally* with apptainer.  We are using the sandbox flag to create a writable *container directory* (``example/``) on our local machine where we have sudo rights.
+Compile this *locally* with Apptainer.  We are using the `--sandbox` flag to create a writable *container directory* (`example/`) on our local machine using `--fakeroot` (or `sudo` if preferred).
 ```bash
-apptainer build --sandbox example/ example.def
+apptainer build --sandbox --fakeroot example/ example.def
 ```
 Note: if your apptainer installation itself runs via a container, you may need to write the sandbox example into the `/tmp` part of the apptainer container filesystem (i.e. change `example/` to `/tmp/example`).
 
-Now we can run the container we just built, but with sudo/root rights inside the container (via `--fakeroot)`.
+Now we can run the container we just built, with root privileges inside the container via `--fakeroot`:
 
 ```bash
 apptainer shell --writable --fakeroot example/
@@ -256,23 +271,23 @@ apptainer shell --writable --fakeroot example/
 Inside the container we now have root and can install packages and modify files in the root directories
 ```bash
 apt update
-apt install sqlite
+apt install sqlite3
 touch /test.txt  #create an empty file in root
 ls /
 exit   #exit container
 ```
 
-To run the container on Rāpoi we convert it to the default immutable image with build.  We might need sudo for this as the prior use of sudo will have created a directory that your usual user can't see every file.
+To run the container on Rāpoi we convert it to the default immutable `.sif` image with `build` (note: if you used `sudo` instead of `--fakeroot` in the previous steps, you will also need `sudo` here):
 
 ```bash
-apptainer build new-example.sif example/
+apptainer build --fakeroot new-example.sif example/
 ```
 
 You could now copy the `new-example.sif` file to Rāpoi and run it there.  However a better workflow is to use this to experiment, to find out what changes you need to make to the image and what packages you need to install.  Once you've done that, I suggest starting afresh and putting *all of the additional software installation steps in the .def file (as part of `%post`)*.  That way when you return to your project in 6 months, or hand it over to someone else, there is a clear record of how the image was built.
 
 ### Apptainer/Custom Conda Container - idba example
 
-In this example we'll build a singularity container using conda.  The example is building a container for idba - a genome assembler.  Idba is available in bioconda, but not as a biocontainer.  We'll build this container locally to match a local conda environment, then run it on the HPC and do an example assembly.
+In this example we'll build an Apptainer container using conda.  The example is building a container for idba - a genome assembler.  Idba is available in bioconda, but not as a biocontainer.  We'll build this container locally to match a local conda environment, then run it on the HPC and do an example assembly.
 
 #### Locally
 
@@ -288,7 +303,7 @@ Export your conda environment, we will use this to build the container.
 conda env export > environment.yml
 ```
 
-We will use a singularity definition, basing our build on a docker miniconda image.  There is a bunch of stuff in this file to make sure the conda environment is in the path. *[From stackoverflow](https://stackoverflow.com/questions/54678805/containerize-a-conda-environment-in-a-singularity-container)*
+We will use an Apptainer definition, basing our build on a docker miniconda image.  There is a bunch of stuff in this file to make sure the conda environment is in the path. *[Adapted from stackoverflow](https://stackoverflow.com/questions/54678805/containerize-a-conda-environment-in-a-singularity-container)*
 
 *idba.def*
 ```
@@ -302,8 +317,6 @@ From: continuumio/miniconda3
     PATH=/opt/conda/envs/$(head -1 environment.yml | cut -d' ' -f2)/bin:$PATH
 
 %post
-    echo ". /opt/conda/etc/profile.d/conda.sh" >> ~/.bashrc
-    echo "source activate $(head -1 environment.yml | cut -d' ' -f2)" > ~/.bashrc
     /opt/conda/bin/conda env create -f environment.yml
 
 %runscript
@@ -315,23 +328,26 @@ Build the image
 apptainer build idba.sif idba.def
 ```
 
-Now copy the idba.img and environment.yml (technically the environment file is not needed, but not having it creates a warning) to somewhere sensible on Rāpoi.
+Now copy `idba.sif` and `environment.yml` (technically the environment file is not needed, but not having it can create a warning) to somewhere sensible on Rāpoi.
 
 #### On Rāpoi
 
-Create a data directory, so we can separate our inputs and outputs.  Download a paired end illumina read of Ecoli from S3 with wget.  The data comes from the [Illumina public data library](https://www.illumina.com/informatics/sequencing-data-analysis/data-examples.html)
+Create a data directory, so we can separate our inputs and outputs.  Download paired-end *E. coli* test reads from the [SPAdes repository](https://github.com/ablab/spades) and decompress them:
 ```bash
 mkdir data
 cd data 
-wget --content-disposition goo.gl/JDJTaz #sequence data
-wget --content-disposition goo.gl/tt9fsn #sequence data
+wget https://raw.githubusercontent.com/ablab/spades/spades_4.0.0/src/projects/spades/test_dataset/ecoli_1K_1.fq.gz
+wget https://raw.githubusercontent.com/ablab/spades/spades_4.0.0/src/projects/spades/test_dataset/ecoli_1K_2.fq.gz
+gunzip ecoli_1K_1.fq.gz ecoli_1K_2.fq.gz
 cd ..  #back to our project directory
 ```
 
-The reads we have are paired end fastq files but idba requires a fasta file.  We can use a tool built into our container to convert them.  We'll do this on the Rāpoi login node as it is a fast task that doesn't need many resources.
+The reads we have are paired-end fastq files, but `idba_ud` requires a single interleaved fasta file.  We can use `fq2fa` built into our container to convert them.  Please **do not** run container commands on the Rāpoi login node—start an interactive session on `quicktest` first:
 
 ```bash
-apptainer exec idba.sif fq2fa --merge --filter data/MiSeq_Ecoli_MG1655_50x_R1.fastq data/MiSeq_Ecoli_MG1655_50x_R2.fastq data/read.fa
+srun --partition=quicktest --ntasks=1 --mem=2G --time=00:15:00 --pty bash
+apptainer exec idba.sif fq2fa --merge --filter data/ecoli_1K_1.fq data/ecoli_1K_2.fq data/read.fa
+exit # exit the interactive session
 ```
 
 Create our sbatch submission script.  Note that this sequence doesn't need a lot of memory, so we'll use 1G. To see your usage after the job has run use ```vuw-job-report <job-id>```
@@ -348,7 +364,7 @@ Create our sbatch submission script.  Note that this sequence doesn't need a lot
 #SBATCH --ntasks=1
 #SBATCH --mem=1G
 
-apptainer exec idba.sif idba idba_ud -r data/read.fa -o output
+apptainer exec idba.sif idba_ud -r data/read.fa -o output
 ```
 
 
